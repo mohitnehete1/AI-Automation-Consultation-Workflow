@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowMind AI — Automate Work. Accelerate Growth.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #070711;
+    --bg2: #0d0d1a;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --border-glow: rgba(100,80,255,0.3);
+    --text: #f0f0f8;
+    --muted: rgba(200,200,220,0.55);
+    --accent: #6450ff;
+    --accent2: #a259ff;
+    --teal: #00e5c8;
+    --pink: #ff4fad;
+    --glow: rgba(100,80,255,0.18);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .loader-bar {
+    width: 180px; height: 2px;
+    background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 2px;
+    animation: load 1.4s ease forwards;
+  }
+  @keyframes load { from { width:0 } to { width:100% } }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── CANVAS PARTICLES ── */
+  #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 6vw;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, border-bottom 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(7,7,17,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.3rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.875rem; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #fff; border: none; cursor: pointer;
+    padding: 10px 22px; border-radius: 8px;
+    font-size: 0.875rem; font-weight: 600;
+    font-family: var(--font-body);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent2); box-shadow: 0 0 24px rgba(100,80,255,0.5); }
+  .nav-mobile { display: none; cursor: pointer; background: none; border: none; color: var(--text); }
+
+  /* ── SECTIONS SHARED ── */
+  section { position: relative; z-index: 1; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 5vw; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--teal);
+    background: rgba(0,229,200,0.08);
+    border: 1px solid rgba(0,229,200,0.2);
+    padding: 5px 14px; border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .eyebrow svg { width:12px; height:12px; }
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .section-sub { color: var(--muted); font-size: 1.05rem; max-width: 520px; }
+
+  /* ── REVEAL ANIMATION ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 5vw 80px;
+    overflow: hidden;
+  }
+  .hero-inner { max-width: 1140px; margin: 0 auto; width: 100%; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border-glow);
+    background: rgba(100,80,255,0.08);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .hero-badge span { color: var(--teal); font-weight: 600; }
+  .hero-badge-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.02em; margin-bottom: 24px;
+  }
+  .grad-text {
+    background: linear-gradient(135deg, #fff 20%, var(--accent2) 55%, var(--teal) 90%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s ease infinite;
+    background-size: 200% 100%;
+  }
+  @keyframes shimmer { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--muted); max-width: 560px; margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #fff;
+    padding: 14px 28px; border-radius: 10px;
+    font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    border: none; cursor: pointer; font-family: var(--font-body);
+    transition: background 0.2s, box-shadow 0.3s, transform 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.12));
+  }
+  .btn-primary:hover { background: var(--accent2); box-shadow: 0 0 32px rgba(100,80,255,0.6); transform: translateY(-2px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); color: var(--text);
+    padding: 14px 28px; border-radius: 10px;
+    font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    border: 1px solid var(--border); cursor: pointer; font-family: var(--font-body);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(100,80,255,0.08); transform: translateY(-2px); }
+
+  /* Hero visual */
+  .hero-visual {
+    position: absolute; right: 4vw; top: 50%; transform: translateY(-50%);
+    width: min(520px, 46vw); pointer-events: none;
+    animation: floatY 6s ease-in-out infinite;
+  }
+  @keyframes floatY { 0%,100%{transform:translateY(-50%) translateY(0)} 50%{transform:translateY(-50%) translateY(-18px)} }
+  .hero-visual svg { width: 100%; height: auto; }
+
+  /* ── STATS ── */
+  #stats { padding: 60px 5vw; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .stat-card {
+    background: var(--bg2);
+    padding: 36px 28px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .stat-card:hover { background: rgba(100,80,255,0.06); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.6rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--text), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label { color: var(--muted); font-size: 0.875rem; }
+
+  /* ── SERVICES ── */
+  #services { padding: 100px 5vw; }
+  .services-header { margin-bottom: 56px; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .service-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: 16px;
+    background: radial-gradient(circle at 50% 0%, rgba(100,80,255,0.1), transparent 70%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .service-card:hover { border-color: var(--border-glow); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .service-card:hover::after { opacity: 1; }
+  .service-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    position: relative; z-index: 1;
+  }
+  .service-icon svg { width: 24px; height: 24px; }
+  .service-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 10px; position: relative; z-index: 1;
+  }
+  .service-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; position: relative; z-index: 1; }
+
+  /* ── WORKFLOW ── */
+  #workflow { padding: 100px 5vw; }
+  .workflow-inner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .workflow-steps { display: flex; flex-direction: column; gap: 0; }
+  .workflow-step {
+    display: flex; gap: 20px; position: relative;
+    padding-bottom: 32px;
+  }
+  .workflow-step:last-child { padding-bottom: 0; }
+  .step-line-col { display: flex; flex-direction: column; align-items: center; }
+  .step-dot {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    z-index: 1;
+  }
+  .step-dot svg { width: 16px; height: 16px; }
+  .step-connector {
+    flex: 1; width: 2px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+    margin: 6px 0;
+  }
+  .workflow-step.active .step-dot {
+    background: rgba(100,80,255,0.15);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(100,80,255,0.4);
+  }
+  .step-content { padding-top: 8px; }
+  .step-content h4 { font-weight: 600; margin-bottom: 4px; }
+  .step-content p { color: var(--muted); font-size: 0.875rem; }
+
+  /* Workflow animation panel */
+  .workflow-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative; overflow: hidden;
+    min-height: 380px;
+  }
+  .workflow-panel::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(100,80,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .panel-header {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+  }
+  .panel-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .panel-title { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+
+  .flow-node {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.875rem;
+    opacity: 0.4;
+    transform: translateX(-10px);
+    transition: opacity 0.5s, transform 0.5s, border-color 0.5s, box-shadow 0.5s;
+  }
+  .flow-node.lit {
+    opacity: 1; transform: translateX(0);
+    border-color: var(--border-glow);
+    box-shadow: 0 0 12px rgba(100,80,255,0.2);
+  }
+  .flow-node-icon { width: 32px; height: 32px; border-radius: 8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .flow-node-icon svg { width:15px; height:15px; }
+  .flow-arrow { text-align: center; color: var(--muted); font-size: 1.1rem; margin: 2px 0; }
+
+  /* ── WHY US ── */
+  #why { padding: 100px 5vw; }
+  .why-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; margin-top: 56px; }
+  .why-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    display: flex; gap: 20px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .why-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+  .why-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .why-icon svg { width: 20px; height: 20px; }
+  .why-card h3 { font-weight: 700; margin-bottom: 8px; }
+  .why-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { padding: 100px 5vw; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 56px; }
+  .testi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testi-card:hover { border-color: var(--border-glow); transform: translateY(-4px); }
+  .testi-stars { color: #f5c842; font-size: 0.85rem; margin-bottom: 16px; letter-spacing: 2px; }
+  .testi-text { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: #fff;
+    flex-shrink: 0;
+  }
+  .testi-name { font-weight: 600; font-size: 0.875rem; }
+  .testi-role { color: var(--muted); font-size: 0.8rem; }
+
+  /* ── FAQ ── */
+  #faq { padding: 100px 5vw; }
+  .faq-list { margin-top: 56px; max-width: 760px; }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%; background: none; border: none; color: var(--text);
+    font-family: var(--font-body); font-size: 1rem; font-weight: 600;
+    text-align: left; padding: 22px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    cursor: pointer; transition: color 0.2s;
+  }
+  .faq-q:hover { color: var(--accent2); }
+  .faq-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.3s, border-color 0.3s, transform 0.4s;
+  }
+  .faq-item.open .faq-icon { background: var(--accent); border-color: var(--accent); transform: rotate(45deg); }
+  .faq-a {
+    color: var(--muted); font-size: 0.9rem; line-height: 1.7;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+
+  /* ── CONTACT ── */
+  #contact {
+    padding: 100px 5vw 120px;
+    text-align: center;
+  }
+  .contact-glass {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 72px 5vw;
+    max-width: 720px; margin: 0 auto;
+    position: relative; overflow: hidden;
+  }
+  .contact-glass::before {
+    content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+    width: 360px; height: 360px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(100,80,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .contact-glass h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-weight: 800; margin-bottom: 16px; position: relative; z-index: 1;
+  }
+  .contact-glass p { color: var(--muted); margin-bottom: 36px; position: relative; z-index: 1; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    position: relative; z-index: 1;
+  }
+  footer .nav-logo { font-size: 1.1rem; }
+  .footer-copy { color: var(--muted); font-size: 0.8rem; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--muted); font-size: 0.8rem; text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    .hero-visual { display: none; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .services-grid { grid-template-columns: repeat(2,1fr); }
+    .workflow-inner { grid-template-columns: 1fr; gap: 48px; }
+    .why-grid { grid-template-columns: 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .nav-links, .nav-cta { display: none; }
+    .nav-mobile { display: block; }
+  }
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.6rem; }
+    .hero-btns { flex-direction: column; }
+    .btn-primary, .btn-secondary { justify-content: center; }
+    footer { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(100,80,255,0.3); border-radius: 3px; }
+
+  /* noise texture overlay */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">FlowMind AI</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- PARTICLES -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">FlowMind AI</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#workflow">Workflow</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
+  <button class="nav-mobile" id="menuBtn" aria-label="Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge reveal">
+      <div class="hero-badge-dot"></div>
+      <span>Now Live</span> — AI-Powered Workflow Automation Platform
+    </div>
+    <h1 class="reveal" style="transition-delay:0.1s">
+      Automate Work.<br>
+      <span class="grad-text">Accelerate Growth.</span>
+    </h1>
+    <p class="hero-sub reveal" style="transition-delay:0.2s">
+      Transform repetitive business processes into intelligent automated workflows using AI. Save hours every day and let your team focus on what matters.
+    </p>
+    <div class="hero-btns reveal" style="transition-delay:0.3s">
+      <a href="https://forms.gle/2w3EE3yP2w1L9FrTA" class="btn-primary" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Book Consultation
+      </a>
+      <button class="btn-secondary" onclick="document.getElementById('workflow').scrollIntoView({behavior:'smooth'})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        View Workflow
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero SVG Visual -->
+  <div class="hero-visual">
+    <svg viewBox="0 0 500 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="hg1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#6450ff" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#6450ff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="hg2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6450ff"/>
+          <stop offset="100%" stop-color="#00e5c8"/>
+        </linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Glow bg -->
+      <ellipse cx="250" cy="240" rx="200" ry="180" fill="url(#hg1)"/>
+      <!-- Central panel -->
+      <rect x="80" y="60" width="340" height="360" rx="20" fill="rgba(13,13,26,0.9)" stroke="rgba(100,80,255,0.25)" stroke-width="1.5"/>
+      <!-- Header row -->
+      <rect x="100" y="80" width="300" height="40" rx="8" fill="rgba(255,255,255,0.04)"/>
+      <circle cx="122" cy="100" r="7" fill="rgba(255,80,80,0.7)"/>
+      <circle cx="143" cy="100" r="7" fill="rgba(255,200,80,0.7)"/>
+      <circle cx="164" cy="100" r="7" fill="rgba(80,200,80,0.7)"/>
+      <text x="220" y="105" fill="rgba(200,200,220,0.4)" font-size="11" text-anchor="middle" font-family="monospace">flowmind.app/dashboard</text>
+      <!-- Cards -->
+      <rect x="100" y="132" width="135" height="80" rx="10" fill="rgba(100,80,255,0.1)" stroke="rgba(100,80,255,0.25)" stroke-width="1"/>
+      <text x="116" y="158" fill="rgba(200,200,220,0.5)" font-size="9">WORKFLOWS</text>
+      <text x="116" y="185" fill="#fff" font-size="22" font-family="'Syne',sans-serif" font-weight="800">2,481</text>
+      <rect x="245" y="132" width="135" height="80" rx="10" fill="rgba(0,229,200,0.08)" stroke="rgba(0,229,200,0.2)" stroke-width="1"/>
+      <text x="261" y="158" fill="rgba(200,200,220,0.5)" font-size="9">TIME SAVED</text>
+      <text x="261" y="185" fill="#00e5c8" font-size="22" font-family="'Syne',sans-serif" font-weight="800">840h</text>
+      <!-- Mini chart -->
+      <rect x="100" y="224" width="280" height="90" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <text x="116" y="244" fill="rgba(200,200,220,0.4)" font-size="9">AUTOMATION THROUGHPUT</text>
+      <polyline points="115,295 140,280 165,285 190,265 215,270 240,248 265,252 290,240 315,242 340,230 365,235" fill="none" stroke="url(#hg2)" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)"/>
+      <polyline points="115,295 140,280 165,285 190,265 215,270 240,248 265,252 290,240 315,242 340,230 365,235 365,306 115,306" fill="url(#hg2)" fill-opacity="0.08"/>
+      <!-- Status pills -->
+      <rect x="100" y="326" width="280" height="78" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <circle cx="120" cy="349" r="5" fill="#00e5c8"/>
+      <text x="132" y="353" fill="rgba(255,255,255,0.7)" font-size="9">Email Automation</text>
+      <text x="340" y="353" fill="#00e5c8" font-size="9" text-anchor="end">Running</text>
+      <circle cx="120" cy="371" r="5" fill="#6450ff"/>
+      <text x="132" y="375" fill="rgba(255,255,255,0.7)" font-size="9">Lead Enrichment</text>
+      <text x="340" y="375" fill="#a259ff" font-size="9" text-anchor="end">Processing</text>
+      <circle cx="120" cy="393" r="5" fill="#ff4fad"/>
+      <text x="132" y="397" fill="rgba(255,255,255,0.7)" font-size="9">Report Generator</text>
+      <text x="340" y="397" fill="#ff4fad" font-size="9" text-anchor="end">Queued</text>
+      <!-- Floating chips -->
+      <rect x="30" y="100" width="110" height="36" rx="18" fill="rgba(13,13,26,0.9)" stroke="rgba(100,80,255,0.4)" stroke-width="1"/>
+      <text x="85" y="123" fill="#a259ff" font-size="11" text-anchor="middle">⚡ AI Triggered</text>
+      <rect x="360" y="310" width="110" height="36" rx="18" fill="rgba(13,13,26,0.9)" stroke="rgba(0,229,200,0.4)" stroke-width="1"/>
+      <text x="415" y="333" fill="#00e5c8" font-size="11" text-anchor="middle">✓ 99.9% Uptime</text>
+    </svg>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-num" data-target="95">0%</div>
+        <div class="stat-label">Faster Processing</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.1s">
+        <div class="stat-num" data-target="70">0%</div>
+        <div class="stat-label">Reduced Manual Work</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.2s">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Automated Operations</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.3s">
+        <div class="stat-num" data-target="500">0+</div>
+        <div class="stat-label">Workflow Executions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="services-header reveal">
+      <div class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Services
+      </div>
+      <h2 class="section-title">Everything your business needs<br>to run on autopilot</h2>
+      <p class="section-sub">End-to-end AI automation solutions designed to eliminate bottlenecks, cut costs, and scale effortlessly.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="service-icon" style="background:rgba(100,80,255,0.12)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a259ff" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>Workflow Automation</h3>
+        <p>Design complex multi-step workflows visually. Connect your tools and let AI handle execution without human intervention.</p>
+      </div>
+
+      <div class="service-card reveal" style="transition-delay:0.1s">
+        <div class="service-icon" style="background:rgba(0,229,200,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00e5c8" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3>AI Assistants</h3>
+        <p>Deploy custom AI agents that handle customer queries, internal requests, and decision-making with human-level accuracy.</p>
+      </div>
+
+      <div class="service-card reveal" style="transition-delay:0.2s">
+        <div class="service-icon" style="background:rgba(255,79,173,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ff4fad" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <h3>Email Automation</h3>
+        <p>Personalized outreach at scale. AI writes, sequences, and sends emails triggered by real-time prospect behavior.</p>
+      </div>
+
+      <div class="service-card reveal" style="transition-delay:0.1s">
+        <div class="service-icon" style="background:rgba(245,200,66,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <h3>Data Processing</h3>
+        <p>Ingest, clean, transform and route data across systems automatically. Eliminate spreadsheet chaos forever.</p>
+      </div>
+
+      <div class="service-card reveal" style="transition-delay:0.2s">
+        <div class="service-icon" style="background:rgba(100,80,255,0.12)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6450ff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Lead Management</h3>
+        <p>AI scores, enriches and routes leads automatically. Prioritize your best prospects and never let revenue slip away.</p>
+      </div>
+
+      <div class="service-card reveal" style="transition-delay:0.3s">
+        <div class="service-icon" style="background:rgba(0,229,200,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00e5c8" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Business Intelligence</h3>
+        <p>Real-time dashboards powered by AI. Surface insights, anomalies, and opportunities before your competitors do.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section id="workflow">
+  <div class="container">
+    <div class="workflow-inner">
+      <div class="reveal">
+        <div class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          How It Works
+        </div>
+        <h2 class="section-title">From request to result<br>in seconds</h2>
+        <p class="section-sub" style="margin-bottom:40px">Five intelligent stages handle every task without lifting a finger.</p>
+
+        <div class="workflow-steps" id="workflowSteps">
+          <div class="workflow-step active">
+            <div class="step-line-col">
+              <div class="step-dot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            <div class="step-content">
+              <h4>User Request</h4>
+              <p style="color:var(--muted);font-size:0.875rem">Trigger via API, webhook, form, or manual input. Any source, any format.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-line-col">
+              <div class="step-dot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            <div class="step-content">
+              <h4>AI Processing</h4>
+              <p style="color:var(--muted);font-size:0.875rem">FlowMind AI analyzes context, classifies the task, and selects the optimal workflow path.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-line-col">
+              <div class="step-dot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            <div class="step-content">
+              <h4>Workflow Automation</h4>
+              <p style="color:var(--muted);font-size:0.875rem">Actions execute across connected apps simultaneously — CRM, Slack, databases, APIs.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-line-col">
+              <div class="step-dot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            <div class="step-content">
+              <h4>Email Notification</h4>
+              <p style="color:var(--muted);font-size:0.875rem">Stakeholders get personalized, context-aware updates automatically at the right moment.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-line-col">
+              <div class="step-dot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
+            </div>
+            <div class="step-content">
+              <h4>Business Dashboard</h4>
+              <p style="color:var(--muted);font-size:0.875rem">Results logged, reported, and visualized in real-time. Full audit trail for every action taken.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated panel -->
+      <div class="workflow-panel reveal" style="transition-delay:0.2s">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:#ff5f57"></div>
+          <div class="panel-dot" style="background:#ffbd2e"></div>
+          <div class="panel-dot" style="background:#28c840"></div>
+          <div class="panel-title">Live Execution</div>
+        </div>
+
+        <div class="flow-node" id="fn0">
+          <div class="flow-node-icon" style="background:rgba(100,80,255,0.15)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#a259ff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div><div style="font-size:0.8rem;color:var(--muted)">Step 1</div><div style="font-weight:600">User Request</div></div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#a259ff" id="fn0s">Idle</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" id="fn1">
+          <div class="flow-node-icon" style="background:rgba(0,229,200,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00e5c8" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div><div style="font-size:0.8rem;color:var(--muted)">Step 2</div><div style="font-weight:600">AI Processing</div></div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#00e5c8" id="fn1s">Idle</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" id="fn2">
+          <div class="flow-node-icon" style="background:rgba(100,80,255,0.12)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6450ff" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div><div style="font-size:0.8rem;color:var(--muted)">Step 3</div><div style="font-weight:600">Workflow Automation</div></div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#6450ff" id="fn2s">Idle</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" id="fn3">
+          <div class="flow-node-icon" style="background:rgba(255,79,173,0.10)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ff4fad" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div><div style="font-size:0.8rem;color:var(--muted)">Step 4</div><div style="font-weight:600">Email Notification</div></div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#ff4fad" id="fn3s">Idle</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" id="fn4">
+          <div class="flow-node-icon" style="background:rgba(245,200,66,0.10)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div><div style="font-size:0.8rem;color:var(--muted)">Step 5</div><div style="font-weight:600">Business Dashboard</div></div>
+          <div style="margin-left:auto;font-size:0.75rem;color:#f5c842" id="fn4s">Idle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Why Choose Us
+      </div>
+      <h2 class="section-title">Built for businesses that<br>refuse to slow down</h2>
+    </div>
+    <div class="why-grid">
+
+      <div class="why-card reveal">
+        <div class="why-icon" style="background:rgba(100,80,255,0.12)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#a259ff" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+          <h3>Faster Execution</h3>
+          <p style="color:var(--muted);font-size:0.9rem;line-height:1.65">Processes that took hours run in seconds. AI parallelizes tasks and eliminates wait time across your entire stack.</p>
+        </div>
+      </div>
+
+      <div class="why-card reveal" style="transition-delay:0.1s">
+        <div class="why-icon" style="background:rgba(0,229,200,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00e5c8" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div>
+          <h3>Reduced Operational Costs</h3>
+          <p style="color:var(--muted);font-size:0.9rem;line-height:1.65">Cut overhead by replacing manual workflows with AI. Most clients see positive ROI within the first 30 days.</p>
+        </div>
+      </div>
+
+      <div class="why-card reveal" style="transition-delay:0.1s">
+        <div class="why-icon" style="background:rgba(245,200,66,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <h3>Higher Accuracy</h3>
+          <p style="color:var(--muted);font-size:0.9rem;line-height:1.65">AI never gets tired, never makes typos, never misses a step. Achieve error rates below 0.1% across all automated tasks.</p>
+        </div>
+      </div>
+
+      <div class="why-card reveal" style="transition-delay:0.2s">
+        <div class="why-icon" style="background:rgba(255,79,173,0.10)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ff4fad" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <h3>Easy Integration</h3>
+          <p style="color:var(--muted);font-size:0.9rem;line-height:1.65">Connect to 500+ tools with one click. No custom dev work needed. Goes live in under a day, not months.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="eyebrow" style="margin:0 auto 20px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Testimonials
+      </div>
+      <h2 class="section-title">Loved by teams that<br>move fast and win</h2>
+    </div>
+    <div class="testi-grid">
+
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"FlowMind cut our lead follow-up time from 2 days to 4 minutes. Our close rate jumped 38% in the first month alone."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#6450ff,#a259ff)">AK</div>
+          <div>
+            <div class="testi-name">Arjun Kapoor</div>
+            <div class="testi-role">VP Sales, NexaScale</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.1s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"We replaced 3 full-time ops roles with FlowMind workflows. The team now focuses entirely on strategy instead of manual data entry."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00e5c8,#6450ff)">SR</div>
+          <div>
+            <div class="testi-name">Sophia Reyes</div>
+            <div class="testi-role">COO, Orbital Labs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.2s">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The onboarding was shockingly fast. Within 48 hours we had 12 workflows live. The ROI dashboard alone makes the investment worth it."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ff4fad,#6450ff)">MT</div>
+          <div>
+            <div class="testi-name">Marcus Tanaka</div>
+            <div class="testi-role">Founder, Driftly</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        FAQ
+      </div>
+      <h2 class="section-title">Questions we get a lot</h2>
+    </div>
+    <div class="faq-list">
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          How quickly can we go live?
+          <div class="faq-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </button>
+        <div class="faq-a">Most clients have their first workflows running within 24–48 hours of signing up. Our onboarding team handles the setup and integrations, so you don't need technical expertise to get started.</div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          Which tools and apps does FlowMind integrate with?
+          <div class="faq-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </button>
+        <div class="faq-a">FlowMind connects with 500+ platforms including Salesforce, HubSpot, Gmail, Slack, Notion, Google Sheets, Airtable, Stripe, and any app with a REST API or webhook. Custom integrations are available on enterprise plans.</div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          Is our data secure?
+          <div class="faq-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </button>
+        <div class="faq-a">Yes. FlowMind is SOC 2 Type II certified, uses AES-256 encryption in transit and at rest, and operates on isolated infrastructure per customer. We never train AI models on your proprietary data.</div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          Do I need to know how to code?
+          <div class="faq-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </button>
+        <div class="faq-a">Not at all. Our visual workflow builder is designed for non-technical users. Drag, drop, and connect — no code required. Developers can also access our API and SDK for advanced customizations.</div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          What happens if a workflow fails or hits an error?
+          <div class="faq-icon">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </button>
+        <div class="faq-a">FlowMind automatically retries failed steps with exponential backoff, logs every error with a full trace, and alerts your team via Slack or email. You can configure fallback branches for any step so operations never fully stop.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-glass reveal">
+      <div class="eyebrow" style="margin:0 auto 20px; display:inline-flex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.29 6.29l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        Let's Talk
+      </div>
+      <h2>Ready to automate your<br><span class="grad-text">entire operation?</span></h2>
+      <p>Book a free 30-minute consultation. We'll map your workflows and show you exactly what's possible — no commitment required.</p>
+      <a href="https://forms.gle/2w3EE3yP2w1L9FrTA" class="btn-primary" target="_blank" style="margin:0 auto;display:inline-flex">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Request Automation Consultation
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="nav-logo">FlowMind AI</a>
+  <div class="footer-copy">© 2025 FlowMind AI. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Security</a>
+  </div>
+</footer>
+
+<script>
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => { document.getElementById('loader').classList.add('hidden'); }, 1500);
+});
+
+// ── PARTICLES ──
+(function(){
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+  const N = 70;
+
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  for(let i=0;i<N;i++) pts.push({
+    x: Math.random()*1920, y: Math.random()*1080,
+    vx: (Math.random()-.5)*0.3, vy: (Math.random()-.5)*0.3,
+    r: Math.random()*1.5+0.5,
+    a: Math.random()
+  });
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let p of pts){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0) p.x=W; if(p.x>W) p.x=0;
+      if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(100,80,255,${p.a*0.5})`;
+      ctx.fill();
+    }
+    // Connections
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x,pts[i].y);
+          ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle=`rgba(100,80,255,${(1-d/130)*0.12})`;
+          ctx.lineWidth=1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── REVEAL ON SCROLL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── COUNTER ANIMATION ──
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseInt(el.dataset.target);
+    if(isNaN(target)) return;
+    const suffix = el.textContent.includes('%') ? '%' : (el.textContent.includes('+') ? '+' : '');
+    let start = 0; const dur = 1600; const t0 = performance.now();
+    function frame(t){
+      const prog = Math.min((t-t0)/dur, 1);
+      const ease = 1 - Math.pow(1-prog, 3);
+      el.textContent = Math.round(ease * target) + suffix;
+      if(prog<1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    counterObserver.unobserve(el);
+  });
+}, {threshold:0.5});
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+// ── WORKFLOW ANIMATION ──
+(function(){
+  const nodes = [0,1,2,3,4].map(i=>document.getElementById('fn'+i));
+  const statuses = [0,1,2,3,4].map(i=>document.getElementById('fn'+i+'s'));
+  const labels = ['Received','Analyzing…','Executing…','Sending…','Complete ✓'];
+  const stepEls = document.querySelectorAll('.workflow-step');
+  let current = -1;
+
+  function activate(i){
+    nodes.forEach((n,j)=>{ n.classList.toggle('lit', j<=i); });
+    statuses.forEach((s,j)=>{
+      s.textContent = j<i ? '✓ Done' : j===i ? labels[i] : 'Idle';
+    });
+    stepEls.forEach((s,j)=>{ s.classList.toggle('active', j===i); });
+  }
+
+  function loop(){
+    current = (current+1) % 5;
+    activate(current);
+    if(current<4) setTimeout(loop, current===0?800:1100);
+    else setTimeout(()=>{ current=-1; nodes.forEach(n=>n.classList.remove('lit')); statuses.forEach(s=>s.textContent='Idle'); stepEls.forEach(s=>s.classList.remove('active')); setTimeout(loop,2000); },1200);
+  }
+  setTimeout(loop, 2200);
+})();
+
+// ── FAQ ──
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f=>f.classList.remove('open'));
+    if(!isOpen) item.classList.add('open');
+  });
+});
+
+// ── MOBILE NAV ──
+document.getElementById('menuBtn').addEventListener('click', () => {
+  const links = document.querySelector('.nav-links');
+  if(links){
+    links.style.display = links.style.display==='flex' ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'absolute';
+    links.style.top = '64px'; links.style.left = '0'; links.style.right = '0';
+    links.style.background = 'rgba(7,7,17,0.97)';
+    links.style.padding = '20px 5vw';
+    links.style.borderBottom = '1px solid rgba(255,255,255,0.08)';
+  }
+});
+</script>
+</body>
+</html>
